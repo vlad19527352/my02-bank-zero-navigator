@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="ru" id="top">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZERO · Что делать с картой?</title>
+<style>
+  :root{
+    --paper:#F5F0E4;
+    --ink:#152A56;
+    --accent:#D6A340;
+    --divider:#B4B2A7;
+    --ink-soft:rgba(21,42,86,.66);
+    --card:#FCF9F0;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Segoe UI",-apple-system,"Helvetica Neue",Arial,sans-serif}
+
+  /* Фокус с клавиатуры */
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:2px}
+  [tabindex="-1"]:focus{outline:none}
+
+  /* Шапка */
+  .topbar{background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 24px}
+  .brand{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.1rem;letter-spacing:.22em;color:var(--paper);text-decoration:none;white-space:nowrap}
+  .brand span{color:var(--accent)}
+  .topbar .tag{font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;color:rgba(245,240,228,.72);text-align:right}
+
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px}
+
+  /* Заголовок и ссылка «Вся инструкция» */
+  .hero{display:flex;align-items:flex-end;justify-content:space-between;gap:12px 32px;flex-wrap:wrap;padding:42px 0 26px}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(2.1rem,5.4vw,3.3rem);line-height:1.06;letter-spacing:-.01em;margin:0}
+  .link-all{font-weight:700;font-size:1.02rem;color:var(--ink);text-decoration:none;border-bottom:3px solid var(--accent);padding:2px 2px 4px;white-space:nowrap}
+  .link-all:hover{background:var(--ink);color:var(--paper)}
+  .link-all .arr{color:var(--accent)}
+
+  .rule{border:0;border-top:1px solid var(--divider);margin:0}
+
+  /* Карточка вопроса / результата */
+  .card{background:var(--card);border:1px solid var(--divider);padding:30px 34px 26px;margin:34px 0 52px}
+  .kicker{font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .kicker::before{content:"";display:inline-block;width:26px;height:2px;background:var(--accent);flex:none}
+  .q-title{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.35rem,3vw,1.85rem);line-height:1.28;margin:0 0 6px}
+  .lead{color:var(--ink-soft);margin:0}
+  .crumbs{margin:0 0 14px;font-size:.85rem;color:var(--ink-soft)}
+  .crumbs .lbl{font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:.68rem}
+  .crumbs .sep{color:var(--accent);font-weight:700}
+
+  /* Поиск по целям */
+  .search{margin:18px 0 4px}
+  .search label{display:block;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+  .search input{width:100%;max-width:460px;padding:11px 14px;font:inherit;color:var(--ink);background:#FFFEFA;border:1px solid var(--divider);border-radius:2px}
+  .search .none{margin:10px 0 0;color:var(--ink-soft);font-size:.95rem}
+
+  /* Варианты ответов */
+  .options{list-style:none;margin:20px 0 0;padding:0}
+  .options li{border-top:1px solid var(--divider)}
+  .options li:first-child{border-top:0}
+  .opt{display:grid;grid-template-columns:2.1rem 1fr auto;gap:0 14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:15px 8px;cursor:pointer;font:inherit;color:inherit}
+  .opt:hover{background:rgba(21,42,86,.05)}
+  .opt .num{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:1.2rem;color:var(--accent)}
+  .opt .body{display:flex;flex-direction:column;gap:2px}
+  .opt .name{font-weight:600}
+  .opt .hint{color:var(--ink-soft);font-size:.92rem}
+  .opt .arr{font-size:1.25rem;color:var(--accent);transition:transform .15s ease}
+  .opt:hover .arr{transform:translateX(5px)}
+
+  /* Экран-уточнение (статус не виден, назвать причину) */
+  .info-note{margin:14px 0 0;color:var(--ink-soft);font-size:.9rem}
+
+  /* Результат */
+  .recommend{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(1.45rem,3.4vw,2.05rem);line-height:1.26;margin:4px 0 0}
+  .quote{border-left:3px solid var(--accent);margin:20px 0 0;padding:6px 18px;font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--ink-soft);font-size:1.02rem}
+  .rsec{border-top:1px solid var(--divider);margin-top:20px;padding-top:14px}
+  .rsec h3{margin:0 0 10px;font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft)}
+  .arows{margin:0}
+  .arow{display:grid;grid-template-columns:minmax(130px,1fr) 1.5fr;gap:2px 20px;padding:8px 2px;border-bottom:1px solid var(--divider)}
+  .arow:last-child{border-bottom:0}
+  .a-q{color:var(--ink-soft);font-size:.9rem}
+  .a-a{font-weight:600}
+  .explain{margin:0;max-width:68ch}
+  .todo{list-style:none;margin:0;padding:0}
+  .todo li{position:relative;padding:8px 2px 8px 28px;border-bottom:1px solid var(--divider)}
+  .todo li:last-child{border-bottom:0}
+  .todo li::before{content:"→";position:absolute;left:2px;color:var(--accent);font-weight:700}
+  .rlinks{display:flex;flex-direction:column;gap:8px}
+  .rlinks a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:4px;width:fit-content}
+  .rlinks a:hover{background:var(--accent);text-decoration:none}
+
+  /* Кнопки */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:26px}
+  .btn{font:inherit;font-weight:600;padding:10px 18px;cursor:pointer;border-radius:2px;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+  .btn:hover{background:var(--ink);color:var(--paper)}
+  .btn.primary{background:var(--ink);color:var(--paper)}
+  .btn.primary:hover{background:transparent;color:var(--ink)}
+  .mini-nav{margin-top:22px}
+
+  /* Вся инструкция */
+  .instruction{border-top:1px solid var(--divider);padding:36px 0 44px;margin-top:8px}
+  .instruction h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.4rem,3vw,1.9rem);line-height:1.25;margin:0 0 14px}
+  .instruction h3{font-family:Georgia,"Times New Roman",serif;font-size:1.2rem;margin:30px 0 8px;scroll-margin-top:24px;padding:2px 6px}
+  .instruction p{max-width:70ch;margin:0 0 10px;color:rgba(21,42,86,.88)}
+  .instruction h3:target{background:rgba(214,163,64,.22);outline:2px solid var(--accent);outline-offset:5px}
+  .back-top{margin-top:26px;font-weight:600;color:var(--ink)}
+
+  footer{border-top:1px solid var(--divider);padding:18px 0 40px;color:var(--ink-soft);font-size:.85rem}
+
+  /* Узкий экран */
+  @media (max-width:640px){
+    .wrap{padding:0 16px}
+    .topbar{padding:11px 16px}
+    .topbar .tag{display:none}
+    .hero{padding:30px 0 20px}
+    .link-all{width:fit-content}
+    .card{padding:22px 16px 20px;margin:24px 0 40px}
+    .opt{grid-template-columns:1.7rem 1fr auto;padding:14px 4px}
+    .arow{grid-template-columns:1fr}
+    .a-q{margin-bottom:2px}
+    .actions{flex-direction:column;align-items:stretch}
+    .btn{text-align:center;padding:12px 18px}
+    .quote{padding:4px 12px}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="#top">ZERO<span>.</span></a>
+  <div class="tag">Навигатор сотрудника · Регламент при неработающей карте</div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Что делать с&nbsp;картой?</h1>
+    <a class="link-all" href="#instruction">Вся инструкция <span class="arr" aria-hidden="true">→</span></a>
+  </div>
+  <hr class="rule">
+
+  <div id="stage" aria-live="polite"></div>
+</main>
+
+<section id="instruction" class="instruction">
+  <div class="wrap">
+    <p class="kicker">Вся инструкция</p>
+    <h2>Банк «ZERO» · Регламент при неработающей пластиковой карте</h2>
+    <p>Регламент для сотрудника отделения. Применяй при обращении клиента, у которого не работает дебетовая или кредитная пластиковая карта банка «ZERO». Под неработающей картой понимается отказ при оплате, снятии наличных, использовании в банкомате или проведении другой операции.</p>
+
+    <h3 id="o1">О1. Проверить статус карты</h3>
+    <p>Сначала проверь текущий статус карты в банковской системе. Если карта заблокирована, истёк срок действия, находится в стоп-листе или ожидает перевыпуска, оформление операций по ней откладывается. Скажи клиенту, какая причина видна в системе, и предложи перевыпуск карты либо альтернативный способ доступа к средствам. Это правило проверяется первым.</p>
+
+    <h3 id="o2">О2. Карта активна, проблема подтверждена технически</h3>
+    <p>Если карта активна, но операция не проходит из-за технического сбоя, проверь историю операций и статус платёжной системы. Когда в системе есть отметка о подтверждённом сбое, передай обращение в службу поддержки или технический отдел. Попроси клиента сохранить время операции, место и сумму; после устранения проблемы сообщи о результате.</p>
+
+    <h3 id="o3">О3. Карта активна, причина не установлена</h3>
+    <p>Если карта активна, а причина отказа не видна, уточни возможность проверки у ответственного сотрудника или в службе поддержки. Объясни клиенту, что проверяешь условия и причину отказа, и дождись решения. Сообщения клиента, чеки и переписка помогают установить обстоятельства. Окончательное решение о восстановлении доступа или перевыпуске принимает ответственный сотрудник.</p>
+
+    <h3 id="card">Что записать в карточке обращения</h3>
+    <p>Отметь статус карты, результат проверки и наличие подтверждённого сбоя, чтобы следующая смена понимала, по какому правилу ты действовал. Если статус карты не виден, сначала уточни его у службы поддержки или технического отдела. В трёх учебных сценах статус уже указан.</p>
+
+    <p class="back-top"><a class="link-all" href="#top">К навигатору <span class="arr" aria-hidden="true">↑</span></a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">Учебный навигатор вымышленного банка «ZERO». Основания: rules.md и bank_zero_card_regulation.md из рабочей папки My02.</div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+
+/* ===== Данные навигатора по согласованной карте (DECISION-MAP.md) ===== */
+var NODES = {
+  goal: {
+    type:'start',
+    kicker:'Навигатор · С чего начать',
+    title:'С чем пришёл клиент?',
+    lead:'Выберите цель обращения — навигатор проведёт по регламенту банка «ZERO» до записи в карточке обращения.',
+    short:'Цель обращения',
+    search:true,
+    options:[
+      {label:'Перевыпуск или доступ к деньгам', hint:'Карта заблокирована, истёк срок, в стоп-листе или ожидает перевыпуска — операции откладываются', next:'v3', keys:'перевыпуск блокировка заблокирована срок истёк стоп лист наличные деньги доступ'},
+      {label:'Подтверждённый технический сбой', hint:'Карта активна, а в системе виден сбой — обращение передают в поддержку или техотдел', next:'v4', keys:'сбой технический поддержка техотдел оплата не прошла уведомление ошибка платёжная система'},
+      {label:'Причина отказа не установлена', hint:'Карта активна, но причину отказа в системе не видно — решает ответственный сотрудник', next:'v7', keys:'причина не установлена неизвестна поддержка скриншот чек переписка ответственный'},
+      {label:'Не знаю, карта просто не срабатывает', hint:'Статус карты неизвестен — пройдём проверку по шагам, начиная с операции', next:'v1', keys:'не знаю не срабатывает статус проверить по шагам вход'}
+    ]
+  },
+  v1: {
+    type:'question', kicker:'Вход · Правило О1 проверяется первым',
+    title:'С какой картой возникла проблема и при какой операции она не работает: при оплате, снятии наличных или использовании в банкомате?',
+    short:'Операция',
+    options:[
+      {label:'При оплате в магазине', hint:'Карта не проходит на кассе', next:'v2'},
+      {label:'При снятии наличных в банкомате', hint:'Банкомат отказывает или не выдаёт деньги', next:'v2'},
+      {label:'Приложение показывает, что карта заблокирована', hint:'Статус виден в уведомлении приложения', next:'v2'},
+      {label:'Не знаю, карта просто не срабатывает', hint:'Операция не проходит, деталей нет', next:'v2'}
+    ]
+  },
+  v2: {
+    type:'question', kicker:'Правило О1 · Проверка статуса',
+    title:'Какой статус карты сейчас виден в банковской системе?',
+    short:'Статус карты',
+    options:[
+      {label:'Заблокирована', hint:'Операции по карте откладываются', next:'v3'},
+      {label:'Истёк срок действия', hint:'Операции по карте откладываются', next:'v3'},
+      {label:'В стоп-листе', hint:'Операции по карте откладываются', next:'v3'},
+      {label:'Ожидает перевыпуска', hint:'Операции по карте откладываются', next:'v3'},
+      {label:'Активна', hint:'Но операции всё равно не проходят', next:'v4'},
+      {label:'Статус не виден', hint:'Сначала уточнить в поддержке или техотделе', next:'v2info'}
+    ]
+  },
+  v2info: {
+    type:'info', kicker:'Правило О1 · Нет данных',
+    title:'Статус карты не виден',
+    short:'Статус карты',
+    body:[
+      'Сначала уточните статус карты в службе поддержки или техническом отделе.',
+      'Правило О1 проверяется первым: пока статус неизвестен, выбрать между О1, О2 и О3 нельзя. Когда статус появится в системе, вернитесь к проверке.'
+    ],
+    basis:'Основание: правило О1 и раздел «Что записать в карточке обращения».',
+    action:{label:'Вернуться к проверке статуса', next:'v2'}
+  },
+  v3: {
+    type:'question', kicker:'Правило О1 · Карта недоступна',
+    title:'Хотите оформить перевыпуск или обсудить другой способ доступа к деньгам?',
+    short:'Перевыпуск или доступ',
+    options:[
+      {label:'Да, оформите перевыпуск', hint:'Запускаем оформление перевыпуска', next:'f1'},
+      {label:'Нет, я хочу понять, почему это произошло', hint:'Назовите причину из системы и вернитесь к вопросу', next:'v3why'},
+      {label:'Мне срочно нужны наличные', hint:'Обсудите альтернативный способ доступа к средствам', next:'f1'},
+      {label:'Как перевести деньги на другой счёт', hint:'Альтернативный способ доступа к деньгам', next:'f1'}
+    ]
+  },
+  v3why: {
+    type:'info', kicker:'Правило О1 · Уточнение',
+    title:'Назовите причину из системы',
+    short:'Причина',
+    body:[
+      'Скажите клиенту, какая причина видна в системе, и снова предложите выбор: перевыпуск или другой способ доступа к деньгам.',
+      'Отдельного порядка для этого ответа в правилах нет — возврат к вопросу предложен навигатором.'
+    ],
+    basis:'Основание: правило О1.',
+    action:{label:'Вернуться к вопросу', next:'v3'}
+  },
+  v4: {
+    type:'question', kicker:'Правило О2 · Карта активна',
+    title:'Когда и где произошла последняя неудачная операция? Сохранялись ли у клиента чек, уведомление или сообщение об ошибке?',
+    short:'Неудачная операция',
+    options:[
+      {label:'Сегодня утром в супермаркете, оплата не прошла', hint:'Чек может сохраниться на кассе', next:'v5'},
+      {label:'Вчера в банкомате, чек не сохранился', hint:'Место и время известны', next:'v5'},
+      {label:'В приложении было уведомление об ошибке', hint:'Уведомление можно показать сотруднику', next:'v5'},
+      {label:'Не помню точное время', hint:'Проверим историю операций в системе', next:'v5'}
+    ]
+  },
+  v5: {
+    type:'question', kicker:'Правило О2 · Проверка сбоя',
+    title:'Проверьте историю операций и статус платёжной системы. Есть ли в системе отметка о подтверждённом сбое?',
+    short:'Отметка о сбое',
+    options:[
+      {label:'Да, сбой подтверждён', hint:'Обращение передаётся в поддержку или техотдел', next:'v6'},
+      {label:'Отметки о сбое нет', hint:'Причина не видна — действует правило О3', next:'v7'}
+    ]
+  },
+  v6: {
+    type:'question', kicker:'Правило О2 · Сбой подтверждён',
+    title:'Вы готовы дождаться результата проверки или оформить обращение и сообщить о решении позже?',
+    short:'Готовность ждать',
+    options:[
+      {label:'Подожду, если это займёт немного времени', hint:'Результат сообщат на месте', next:'f2'},
+      {label:'Оформите обращение, я зайду позже', hint:'Ответ дадут при следующем визите', next:'f2'},
+      {label:'Позвоните мне, когда проблема будет решена', hint:'Свяжутся после устранения сбоя', next:'f2'},
+      {label:'Мне нужно срочно оплатить покупку', hint:'Срочного порядка в правилах нет — обращение всё равно передаётся', next:'f2'}
+    ]
+  },
+  v7: {
+    type:'question', kicker:'Правило О3 · Причина не установлена',
+    title:'Обращались ли в поддержку или переписывались с банком? Есть ли скриншоты, чеки или другие подтверждения?',
+    short:'Подтверждения клиента',
+    options:[
+      {label:'Да, писал в поддержку, вот скриншоты', hint:'Подтверждения помогают установить обстоятельства', next:'v8'},
+      {label:'Нет, это первое обращение', hint:'Проверим условия и причину отказа', next:'v8'},
+      {label:'Есть чек о неудачной операции', hint:'Чек помогает установить обстоятельства', next:'v8'},
+      {label:'Пытался оплатить несколько раз, ничего не вышло', hint:'Несколько неудачных попыток', next:'v8'}
+    ]
+  },
+  v8: {
+    type:'question', kicker:'Правило О3 · Выбор способа связи',
+    title:'Подождёте несколько минут или вам удобнее, чтобы мы связались с вами после проверки?',
+    short:'Способ связи',
+    options:[
+      {label:'Подожду здесь', hint:'Решение сообщат на месте', next:'f3'},
+      {label:'Позвоните мне, пожалуйста', hint:'Свяжутся после проверки', next:'f3'},
+      {label:'Напишите в приложение или на почту', hint:'Ответ придёт сообщением', next:'f3'},
+      {label:'Мне нужно решение сегодня', hint:'Срочного порядка в правилах нет — решение принимает ответственный сотрудник', next:'f3'}
+    ]
+  },
+  f1: {
+    type:'result', rule:'Правило О1',
+    big:'Операции по карте откладываются. Зафиксируйте статус карты и передайте информацию следующей смене.',
+    quote:'Номер пока нельзя использовать для операций. Я зафиксирую статус карты и передам информацию следующей смене.',
+    explain:'Карта заблокирована, истёк срок действия, находится в стоп-листе или ожидает перевыпуска, поэтому оформление операций по ней откладывается. Скажите клиенту, какая причина видна в системе. Если клиент просит перевыпуск — оформите его. Если деньги нужны сейчас, обсудите альтернативный способ доступа к средствам: отдельного порядка для этого в правилах нет, поэтому маршрут ведёт к общей фразе ветки.',
+    todo:[
+      'Сказать клиенту, какая причина видна в системе',
+      'Оформить перевыпуск или предложить альтернативный способ доступа к деньгам',
+      'Зафиксировать статус карты и передать информацию следующей смене',
+      'Записать в карточке: статус карты, результат проверки, правило О1'
+    ],
+    links:[['#o1','О1. Проверить статус карты'],['#card','Что записать в карточке обращения']]
+  },
+  f2: {
+    type:'result', rule:'Правило О2',
+    big:'Передайте обращение в службу поддержки или технический отдел, а после устранения проблемы сообщите клиенту о результате.',
+    quote:'Я передам обращение в технический отдел. Пожалуйста, сохраните время, место и сумму операции — это поможет при проверке.',
+    explain:'Карта активна, но операция не проходит из-за технического сбоя: в системе есть отметка о подтверждённом сбое. Проверьте историю операций и статус платёжной системы. Уточните, готов ли клиент дождаться результата на месте, или оформите обращение и сообщите о решении позже. Если клиент торопится, отдельного срочного порядка в правилах нет — обращение всё равно передаётся.',
+    todo:[
+      'Передать обращение в службу поддержки или технический отдел',
+      'Попросить клиента сохранить время, место и сумму операции',
+      'После устранения проблемы сообщить клиенту о результате',
+      'Записать в карточке: статус карты, результат проверки, наличие подтверждённого сбоя, правило О2'
+    ],
+    links:[['#o2','О2. Карта активна, проблема подтверждена технически'],['#card','Что записать в карточке обращения']]
+  },
+  f3: {
+    type:'result', rule:'Правило О3',
+    big:'Уточните проверку у ответственного сотрудника или в службе поддержки — окончательное решение о восстановлении доступа или перевыпуске принимает ответственный сотрудник.',
+    quote:'Окончательное решение о восстановлении доступа или перевыпуске карты принимает ответственный сотрудник. Я зафиксирую обращение и результат проверки.',
+    explain:'Карта активна, а причина отказа в системе не видна. Объясните клиенту, что вы проверяете условия и причину отказа, и дождитесь решения. Сообщения клиента, чеки и переписка помогают установить обстоятельства. Если клиенту нужно решение сегодня, отдельного срочного порядка в правилах нет — запрос передаётся ответственному сотруднику.',
+    todo:[
+      'Уточнить возможность проверки у ответственного сотрудника или в службе поддержки',
+      'Объяснить клиенту, что проверяются условия и причина отказа, и дождаться решения',
+      'Зафиксировать обращение и результат проверки',
+      'Записать в карточке: статус карты, результат проверки, правило О3'
+    ],
+    links:[['#o3','О3. Карта активна, причина не установлена'],['#card','Что записать в карточке обращения']]
+  }
+};
+
+/* ===== Состояние ===== */
+var stage = document.getElementById('stage');
+var stack = [{id:'goal', pathLen:0}];
+var path = []; // {q, a}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function el(html){var t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;}
+
+function open(id, answer){
+  var cur = stack[stack.length-1];
+  if(answer){ path.push({q: NODES[cur.id].short || NODES[cur.id].title, a: answer}); }
+  stack.push({id:id, pathLen:path.length, answered:!!answer});
+  render(true);
+}
+function back(){
+  if(stack.length<2) return;
+  var cur = stack.pop();
+  path.length = cur.pathLen - (cur.answered ? 1 : 0);
+  render(true);
+}
+function reset(){
+  stack=[{id:'goal', pathLen:0}];
+  path=[];
+  render(true);
+}
+
+/* ===== Отрисовка ===== */
+function render(focus){
+  var node = NODES[stack[stack.length-1].id];
+  stage.innerHTML='';
+  var card = el('<div class="card"></div>');
+
+  if(path.length){
+    card.appendChild(el('<p class="crumbs"><span class="lbl">Путь:</span> '+
+      path.map(function(p){return esc(p.a);}).join(' <span class="sep">→</span> ')+'</p>'));
+  }
+  var kickerText = node.kicker || ('Рекомендация · ' + node.rule);
+  card.appendChild(el('<p class="kicker">'+esc(kickerText)+'</p>'));
+
+  var h2;
+  if(node.type==='result'){
+    h2 = el('<h2 class="recommend" tabindex="-1">'+esc(node.big)+'</h2>');
+  }else{
+    h2 = el('<h2 class="q-title" tabindex="-1">'+esc(node.title)+'</h2>');
+  }
+  card.appendChild(h2);
+
+  if(node.lead) card.appendChild(el('<p class="lead">'+esc(node.lead)+'</p>'));
+
+  if(node.type==='start')      renderStart(card, node);
+  else if(node.type==='question') renderQuestion(card, node);
+  else if(node.type==='info')  renderInfo(card, node);
+  else if(node.type==='result') renderResult(card, node);
+
+  stage.appendChild(card);
+  if(focus) h2.focus();
+}
+
+function renderStart(card, node){
+  var searchBox = el('<div class="search"><label for="goalSearch">Поиск по целям</label>'+
+    '<input id="goalSearch" type="search" placeholder="Например: перевыпуск, сбой, стоп-лист…" autocomplete="off">'+
+    '<p class="none" hidden>Ничего не найдено. Попробуйте слово «не знаю» или сбросьте поиск.</p></div>');
+  card.appendChild(searchBox);
+
+  var list = el('<ul class="options"></ul>');
+  node.options.forEach(function(o,i){
+    list.appendChild(optionLi(o,i));
+  });
+  card.appendChild(list);
+
+  var input = searchBox.querySelector('input');
+  var noneMsg = searchBox.querySelector('.none');
+  input.addEventListener('input', function(){
+    var q = input.value.trim().toLowerCase();
+    var visible = 0;
+    var items = list.querySelectorAll('li');
+    node.options.forEach(function(o,i){
+      var hay = (o.label+' '+o.hint+' '+(o.keys||'')).toLowerCase();
+      var show = !q || hay.indexOf(q)!==-1;
+      items[i].hidden = !show;
+      if(show) visible++;
+    });
+    noneMsg.hidden = visible>0;
+  });
+}
+
+function optionLi(o,i){
+  var li = el('<li><button type="button" class="opt">'+
+    '<span class="num">'+(i+1)+'</span>'+
+    '<span class="body"><span class="name">'+esc(o.label)+'</span>'+
+    (o.hint?'<span class="hint">'+esc(o.hint)+'</span>':'')+'</span>'+
+    '<span class="arr" aria-hidden="true">→</span></button></li>');
+  li.querySelector('button').addEventListener('click', function(){ open(o.next, o.label); });
+  return li;
+}
+
+function renderQuestion(card, node){
+  var list = el('<ul class="options"></ul>');
+  node.options.forEach(function(o,i){ list.appendChild(optionLi(o,i)); });
+  card.appendChild(list);
+  var mini = el('<div class="mini-nav"><button type="button" class="btn">← Назад</button></div>');
+  mini.querySelector('button').addEventListener('click', back);
+  card.appendChild(mini);
+}
+
+function renderInfo(card, node){
+  node.body.forEach(function(p){ card.appendChild(el('<p class="lead" style="margin-top:10px">'+esc(p)+'</p>')); });
+  card.appendChild(el('<p class="info-note">'+esc(node.basis)+'</p>'));
+  var actions = el('<div class="actions"></div>');
+  var goBtn = el('<button type="button" class="btn primary">'+esc(node.action.label)+'</button>');
+  goBtn.addEventListener('click', function(){ open(node.action.next, null); });
+  var backBtn = el('<button type="button" class="btn">← Назад</button>');
+  backBtn.addEventListener('click', back);
+  actions.appendChild(goBtn); actions.appendChild(backBtn);
+  card.appendChild(actions);
+}
+
+function renderResult(card, node){
+  card.appendChild(el('<blockquote class="quote">«'+esc(node.quote)+'»</blockquote>'));
+
+  var s1 = el('<section class="rsec"><h3>Принятые ответы</h3></section>');
+  if(path.length){
+    var rows = el('<div class="arows"></div>');
+    path.forEach(function(p){
+      rows.appendChild(el('<div class="arow"><span class="a-q">'+esc(p.q)+'</span><span class="a-a">'+esc(p.a)+'</span></div>'));
+    });
+    s1.appendChild(rows);
+  }else{
+    s1.appendChild(el('<p class="lead">Ответы не выбирались.</p>'));
+  }
+  card.appendChild(s1);
+
+  var s2 = el('<section class="rsec"><h3>Объяснение</h3><p class="explain">'+esc(node.explain)+'</p></section>');
+  card.appendChild(s2);
+
+  var s3 = el('<section class="rsec"><h3>Что сделать дальше</h3></section>');
+  var todo = el('<ul class="todo"></ul>');
+  node.todo.forEach(function(t){ todo.appendChild(el('<li>'+esc(t)+'</li>')); });
+  s3.appendChild(todo);
+  card.appendChild(s3);
+
+  var s4 = el('<section class="rsec"><h3>Пункты инструкции</h3></section>');
+  var links = el('<div class="rlinks"></div>');
+  node.links.forEach(function(l){ links.appendChild(el('<a href="'+l[0]+'">'+esc(l[1])+'</a>')); });
+  s4.appendChild(links);
+  card.appendChild(s4);
+
+  var actions = el('<div class="actions">'+
+    '<button type="button" class="btn" data-act="back">← Назад</button>'+
+    '<button type="button" class="btn" data-act="reset">Сброс</button>'+
+    '<button type="button" class="btn primary" data-act="copy">Копировать итог</button></div>');
+  actions.querySelector('[data-act="back"]').addEventListener('click', back);
+  actions.querySelector('[data-act="reset"]').addEventListener('click', reset);
+  actions.querySelector('[data-act="copy"]').addEventListener('click', function(){
+    copyResult(this, node);
+  });
+  card.appendChild(actions);
+}
+
+function buildCopyText(node){
+  var lines = ['Банк «ZERO» · навигатор сотрудника отделения',''];
+  lines.push('Принятые ответы:');
+  if(!path.length) lines.push('— (ответы не выбирались)');
+  path.forEach(function(p,i){ lines.push((i+1)+'. '+p.q+' — '+p.a); });
+  lines.push('');
+  lines.push('Рекомендация: '+node.big);
+  lines.push('');
+  lines.push('Что сделать дальше:');
+  node.todo.forEach(function(t){ lines.push('— '+t); });
+  lines.push('');
+  lines.push('Пункты регламента: '+node.links.map(function(l){return l[1];}).join('; '));
+  return lines.join('\n');
+}
+
+function copyResult(btn, node){
+  var text = buildCopyText(node);
+  function done(ok){
+    btn.textContent = ok ? 'Скопировано ✓' : 'Не удалось скопировать';
+    setTimeout(function(){ btn.textContent = 'Копировать итог'; }, 2200);
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){done(true);},function(){fallback();});
+  }else{ fallback(); }
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    var ok=false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok=false; }
+    document.body.removeChild(ta);
+    done(ok);
+  }
+}
+
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape' && stack.length>1) back();
+});
+
+render(false);
+})();
+</script>
+</body>
+</html>
